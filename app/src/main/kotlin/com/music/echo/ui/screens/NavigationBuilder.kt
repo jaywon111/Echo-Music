@@ -140,6 +140,7 @@ fun NavGraphBuilder.navigationBuilder(
   composable("local_songs") { LocalSongScreen(navController) }
 
   composable("stats") { StatsScreen(navController) }
+  composable("jay_hub") { JayHubScreen(navController) }
 
   composable("wrapped") { com.music.echo.ui.screens.wrapped.WrappedScreen(navController) }
 

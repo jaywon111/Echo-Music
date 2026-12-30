@@ -186,6 +186,7 @@ fun StatsScreen(
           LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Top),
         ),
     ) {
+      item(key = "jay_hub") { androidx.compose.material3.Button(onClick = { navController.navigate("jay_hub") }, modifier = Modifier.padding(16.dp)) { Text("Open Jay Hub — artist lock, top artist, offline radio") } }
       item(key = "choice_chips") {
         ChoiceChipsRow(
           chips =
