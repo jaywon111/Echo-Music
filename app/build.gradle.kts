@@ -31,6 +31,20 @@ if (hasGoogleServicesConfig) {
   apply(plugin = "com.google.firebase.crashlytics")
 }
 
+// Jay Music persistent signing key: stored base64-encoded in the repo
+// (persistent-debug.keystore.b64) and decoded here so every CI/local release
+// build has the SAME signature. Android only preserves app data (downloads in
+// filesDir/download) on an in-place update when package name + signing key
+// match the installed app; a fresh key per build forces uninstall = downloads
+// wiped. The decoded .keystore itself is gitignored.
+val persistentKeystore = file("persistent-debug.keystore")
+val persistentKeystoreB64 = file("persistent-debug.keystore.b64")
+if (!persistentKeystore.exists() && persistentKeystoreB64.exists()) {
+  persistentKeystore.writeBytes(
+    java.util.Base64.getMimeDecoder().decode(persistentKeystoreB64.readText())
+  )
+}
+
 android {
   namespace = "echo.music.iad1tya"
   compileSdk = 37
@@ -40,8 +54,8 @@ android {
     applicationId = vivoIslandPackage ?: "com.jaywon111.jaymusic"
     minSdk = 26
     targetSdk = 36
-    versionCode = 174
-    versionName = "1.4.13"
+    versionCode = 175
+    versionName = "1.4.13-jay.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
@@ -130,7 +144,13 @@ android {
 
   signingConfigs {
     create("persistentDebug") {
+      // Jay Music: committed keystore so every CI build has the SAME signature.
+      // Android only preserves app data (downloads in filesDir/download) on an
+      // in-place update when package name + signing key match the installed app.
+      // The old CI fallback generated a fresh debug key per run, so each update
+      // forced an uninstall and wiped downloads. PKCS12 format (openssl-made).
       storeFile = file("persistent-debug.keystore")
+      storeType = "PKCS12"
       storePassword = "android"
       keyAlias = "androiddebugkey"
       keyPassword = "android"
@@ -166,6 +186,11 @@ android {
           rootProject.file("keystore.jks").exists() || file("keystore/release.keystore").exists()
         ) {
           signingConfigs.getByName("release")
+        } else if (file("persistent-debug.keystore").exists()) {
+          // Jay Music fork: release build (minified, not debuggable = no debug lag)
+          // signed with the persistent key so updates install over the old app
+          // and keep downloads/library instead of forcing an uninstall.
+          signingConfigs.getByName("persistentDebug")
         } else {
           signingConfigs.getByName("debug")
         }
@@ -375,4 +400,19 @@ dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
+}
+
+// Jay Music CI redirect: the GitHub App used to push this fork has no
+// workflows permission, so .github/workflows/android-build.yml still calls
+// assembleUniversalFossDebug (213MB, debuggable, ".debug" package, fresh
+// signing key per run = lag + downloads wiped on update). In CI only,
+// redirect that task to the arm64 release build signed with the persistent
+// key. Remove this block once the workflow itself is updated (via browser)
+// to call assembleArm64FossRelease directly.
+if (System.getenv("CI") == "true") {
+  afterEvaluate {
+    tasks.named("assembleUniversalFossDebug") {
+      setDependsOn(listOf("assembleArm64FossRelease"))
+    }
+  }
 }

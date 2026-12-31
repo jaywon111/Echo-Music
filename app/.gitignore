@@ -1,3 +1,7 @@
 /build
 *.keystore
 src/main/cpp/vibrafp/third_party/fftw-android/
+
+# Jay Music: persistent-debug.keystore is decoded at build time from the
+# committed persistent-debug.keystore.b64 (same signature every build, so
+# updates install in place and keep downloads). The decoded file stays ignored.

@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.extensions.toMediaItem
@@ -19,10 +20,10 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun JayHubScreen(navController: NavController, viewModel: JayHubViewModel = hiltViewModel()) {
-  val downloaded by viewModel.downloaded.collectAsState()
-  val topSongs by viewModel.topSongs.collectAsState()
-  val topArtists by viewModel.topArtists.collectAsState()
-  val firstEvent by viewModel.firstEvent.collectAsState()
+  val downloaded by viewModel.downloaded.collectAsStateWithLifecycle()
+  val topSongs by viewModel.topSongs.collectAsStateWithLifecycle()
+  val topArtists by viewModel.topArtists.collectAsStateWithLifecycle()
+  val firstEvent by viewModel.firstEvent.collectAsStateWithLifecycle()
   val player = LocalPlayerConnection.current
   val context = LocalContext.current
   var query by remember { mutableStateOf("") }
