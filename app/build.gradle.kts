@@ -421,7 +421,7 @@ if (System.getenv("CI") == "true") {
         val apkRoot = layout.buildDirectory.dir("outputs/apk").get().asFile
         apkRoot.walkTopDown()
           .filter { it.isFile && it.extension == "apk" }
-          .filterNot { it.path.contains("/arm64/") && it.path.contains("/release/") }
+          .filterNot { it.path.contains("/arm64Foss/release/") }
           .forEach { it.delete() }
       }
     }
