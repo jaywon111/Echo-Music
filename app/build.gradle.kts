@@ -410,8 +410,8 @@ dependencies {
 // key. Remove this block once the workflow itself is updated (via browser)
 // to call assembleArm64FossRelease directly.
 if (System.getenv("CI") == "true") {
-  afterEvaluate {
-    tasks.named("assembleUniversalFossDebug") {
+  tasks.configureEach {
+    if (name == "assembleUniversalFossDebug") {
       setDependsOn(listOf("assembleArm64FossRelease"))
     }
   }
