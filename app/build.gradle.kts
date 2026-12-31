@@ -414,6 +414,16 @@ if (System.getenv("CI") == "true") {
   tasks.configureEach {
     if (name == "assembleUniversalFossDebug") {
       setDependsOn(listOf("assembleArm64FossRelease"))
+      // Workflow uploads app/build/outputs/apk/**/*.apk, which also sweeps in
+      // debug/test APKs from the unit-test step (311MB artifact). Keep only
+      // the arm64 foss release APK so the download stays small.
+      doLast {
+        val apkRoot = layout.buildDirectory.dir("outputs/apk").get().asFile
+        apkRoot.walkTopDown()
+          .filter { it.isFile && it.extension == "apk" }
+          .filterNot { it.path.contains("/arm64/") && it.path.contains("/release/") }
+          .forEach { it.delete() }
+      }
     }
   }
 }
