@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -41,7 +42,7 @@ val persistentKeystore = file("persistent-debug.keystore")
 val persistentKeystoreB64 = file("persistent-debug.keystore.b64")
 if (!persistentKeystore.exists() && persistentKeystoreB64.exists()) {
   persistentKeystore.writeBytes(
-    java.util.Base64.getMimeDecoder().decode(persistentKeystoreB64.readText())
+    Base64.getMimeDecoder().decode(persistentKeystoreB64.readText().trim())
   )
 }
 
