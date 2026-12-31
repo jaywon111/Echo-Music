@@ -416,13 +416,22 @@ if (System.getenv("CI") == "true") {
       setDependsOn(listOf("assembleArm64FossRelease"))
       // Workflow uploads app/build/outputs/apk/**/*.apk, which also sweeps in
       // debug/test APKs from the unit-test step (311MB artifact). Keep only
-      // the arm64 foss release APK so the download stays small.
+      // the arm64 foss release APK (outputs/apk/arm64Foss/release) only.
       doLast {
         val apkRoot = layout.buildDirectory.dir("outputs/apk").get().asFile
-        apkRoot.walkTopDown()
-          .filter { it.isFile && it.extension == "apk" }
-          .filterNot { it.path.contains("/arm64Foss/release/") }
-          .forEach { it.delete() }
+        if (apkRoot.exists()) {
+          val apks = apkRoot.walkTopDown()
+            .filter { it.isFile && it.extension == "apk" }
+            .toList()
+          apks.forEach { apk ->
+            if (apk.path.contains("/arm64Foss/release/")) {
+              println("Jay Music CI artifact: keeping ${apk.path} (${apk.length()} bytes)")
+            } else {
+              println("Jay Music CI artifact: deleting ${apk.path} (${apk.length()} bytes)")
+              apk.delete()
+            }
+          }
+        }
       }
     }
   }
